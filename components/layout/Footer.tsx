@@ -17,7 +17,7 @@ const services = [
   "Interior Detail",
   "Exterior Detail",
   "Full Detail Package",
-  "Pet Hair Removal",
+  "With additional addons or your custom requests, we can tailor a package to suit your needs.",
 ];
 
 const areas = [
@@ -112,14 +112,14 @@ export default function Footer() {
                 </li>
                 <li className="flex items-start gap-2">
                   <Phone className="mt-0.5 h-4 w-4 shrink-0 text-amber-500" />
-                  <a href="tel:+610000000000" className="hover:text-white">
-                    0000 000 000
+                  <a href="tel:+610451016380" className="hover:text-white">
+                    0451016380
                   </a>
                 </li>
                 <li className="flex items-start gap-2">
                   <Mail className="mt-0.5 h-4 w-4 shrink-0 text-amber-500" />
-                  <a href="mailto:info@example.com" className="hover:text-white">
-                    info@example.com
+                  <a href="mailto:ash.mobilecardetailing@gmail.com" className="hover:text-white">
+                    ash.mobilecardetailing@gmail.com
                   </a>
                 </li>
               </ul>
