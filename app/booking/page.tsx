@@ -1,6 +1,7 @@
 // app/booking/page.tsx
 import type { Metadata } from "next";
 import BookingView from "@/components/booking/BookingView";
+import BookingWorkspace from "@/components/booking/BookingWorkspace";
 import { getAvailability, getBookingOptions } from "@/lib/booking";
 
 export const metadata: Metadata = {
@@ -19,7 +20,7 @@ export default async function BookingPage() {
     <main>
       <section className="bg-[#233d4d] text-white">
         <div className="container mx-auto px-4 py-10 sm:py-14">
-          <p className="text-sm font-semibold uppercase tracking-widest text-amber-500">
+          <p className="text-sm font-semibold uppercase trackin0451016380g-widest text-amber-500">
             Booking
           </p>
           <h1 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">
@@ -32,8 +33,11 @@ export default async function BookingPage() {
         </div>
       </section>
 
-      <section className="container mx-auto px-4 py-10 lg:py-16">
+      {/* <section className="container mx-auto px-4 py-10 lg:py-16">
         <BookingView options={options} availability={availability} />
+      </section> */}
+      <section className="container mx-auto px-4 py-10 lg:py-16">
+        <BookingWorkspace />
       </section>
     </main>
   );
