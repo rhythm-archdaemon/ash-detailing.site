@@ -58,7 +58,7 @@ export default function BookingForm({ options, date, onDateChange }: Props) {
     return e;
   }
 
-  async function handleSubmit(event: React.FormEvent) {
+  async function handleSubmit(event: React.SubmitEvent) {
     event.preventDefault();
     const found = validate();
     setErrors(found);
@@ -70,6 +70,8 @@ export default function BookingForm({ options, date, onDateChange }: Props) {
       name: form.name.trim(),
       addOns,
       date: toDateKey(date),
+      email: "",
+      address: ""
     });
     setSubmitting(false);
     if (result.ok) setDone(true);
