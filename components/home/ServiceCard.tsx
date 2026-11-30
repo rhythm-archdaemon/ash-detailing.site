@@ -15,7 +15,7 @@ import type { Service } from "../../lib/services";
 const formatPrice = (n: number) => `$${n.toLocaleString()}`;
 
 export default function ServiceCard({ service }: { service: Service }) {
-  const { title, image, imageAlt, description, price } = service;
+  const { title, image, imageAlt, description, priceOnRequest, prices } = service;
 
   return (
     <Card className="flex h-full flex-col overflow-hidden pt-0">
@@ -39,7 +39,10 @@ export default function ServiceCard({ service }: { service: Service }) {
       <CardContent className="flex-1">
         <ul className="space-y-2">
           {description.map((item) => (
-            <li key={item} className="flex items-start gap-2 text-sm text-muted-foreground">
+            <li
+              key={item}
+              className="flex items-start gap-2 text-sm text-muted-foreground"
+            >
               <Check className="mt-0.5 h-4 w-4 shrink-0 text-amber-500" />
               <span>{item}</span>
             </li>
@@ -50,14 +53,18 @@ export default function ServiceCard({ service }: { service: Service }) {
       {/* Price + CTA */}
       <CardFooter className="flex flex-col items-stretch gap-4 border-t pt-4">
         <div className="space-y-1 text-sm">
-          <p>
-            Cars from{" "}
-            <span className="font-semibold">{formatPrice(price.car)}</span>
-          </p>
-          <p>
-            SUVs / Trucks from{" "}
-            <span className="font-semibold">{formatPrice(price.suvTruck)}</span>
-          </p>
+          {priceOnRequest ? (
+            <p className="font-semibold">Price on request</p>
+          ) : prices.length > 0 ? (
+            prices.map(({ vehicleType, amount }) => (
+              <p key={vehicleType}>
+                {vehicleType} from{" "}
+                <span className="font-semibold">{formatPrice(amount)}</span>
+              </p>
+            ))
+          ) : (
+            <p className="text-muted-foreground">Contact us for pricing</p>
+          )}
         </div>
 
         <Button

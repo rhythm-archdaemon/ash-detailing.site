@@ -1,9 +1,11 @@
-// components/services/service-top-bar.tsx  (below lg only)
+
 "use client";
 
 import { useEffect, useRef } from "react";
+
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+
 import type { Service } from "@/lib/services";
 
 type Props = {
@@ -12,14 +14,21 @@ type Props = {
   onSelect: (id: string) => void;
 };
 
-export default function ServiceTopBar({ services, activeId, onSelect }: Props) {
+export default function ServiceTopBar({
+  services,
+  activeId,
+  onSelect,
+}: Props) {
   const barRef = useRef<HTMLDivElement>(null);
 
-  // Keep the active pill centred in the bar as the user scrolls the page
   useEffect(() => {
     const bar = barRef.current;
-    const el = bar?.querySelector<HTMLElement>(`[data-id="${activeId}"]`);
+    const el = bar?.querySelector<HTMLElement>(
+      `[data-id="${CSS.escape(activeId)}"]`
+    );
+
     if (!bar || !el) return;
+
     bar.scrollTo({
       left: el.offsetLeft - bar.clientWidth / 2 + el.clientWidth / 2,
       behavior: "smooth",
@@ -27,24 +36,27 @@ export default function ServiceTopBar({ services, activeId, onSelect }: Props) {
   }, [activeId]);
 
   return (
-    <div className="sticky top-16 z-40 border-b bg-background/95 backdrop-blur sm:top-20 lg:hidden">
+    <div className="sticky top-16 z-40 border-b border-border/70 bg-background/90 backdrop-blur-xl sm:top-20 lg:hidden">
       <div
         ref={barRef}
-        className="relative flex gap-2 overflow-x-auto px-4 py-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        className="flex gap-2 overflow-x-auto px-4 py-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
         {services.map((service) => {
           const active = service.id === activeId;
+
           return (
             <Button
               key={service.id}
               data-id={service.id}
               size="sm"
               variant="outline"
+              aria-current={active ? "true" : undefined}
               onClick={() => onSelect(service.id)}
               className={cn(
-                "shrink-0 whitespace-nowrap",
-                active &&
-                  "border-amber-500 bg-amber-500 text-black hover:bg-amber-400 hover:text-black"
+                "h-9 shrink-0 rounded-full px-4 text-xs font-medium transition-all",
+                active
+                  ? "border-amber-500 bg-amber-500 text-black shadow-sm hover:border-amber-400 hover:bg-amber-400 hover:text-black"
+                  : "border-border/70 bg-background text-muted-foreground hover:bg-muted hover:text-foreground"
               )}
             >
               {service.title}
