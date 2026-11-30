@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState } from "react";
@@ -17,6 +16,13 @@ export default function BookingView({
   availability,
 }: Props) {
   const [date, setDate] = useState<Date | undefined>();
+  const [slot, setSlot] = useState<Slot | undefined>();
+
+  // A different date can change which slots are free, so clear the slot.
+  const handleDateChange = (d: Date | undefined) => {
+    setDate(d);
+    setSlot(undefined);
+  };
 
   return (
     <div className="
@@ -38,9 +44,10 @@ export default function BookingView({
           <BookingCalendar
             availability={availability}
             selected={date}
-            onSelect={setDate} slot={undefined} onSlotChange={function (slot: Slot | undefined): void {
-              throw new Error("Function not implemented.");
-            } }          />
+            onSelect={handleDateChange}
+            slot={slot}
+            onSlotChange={setSlot}
+          />
         </div>
       </div>
 
@@ -49,7 +56,7 @@ export default function BookingView({
         <BookingForm
           options={options}
           date={date}
-          onDateChange={setDate}
+          onDateChange={handleDateChange}
         />
       </div>
     </div>
