@@ -1,100 +1,57 @@
-import HeroImage from "@/public/images/heroImage.jpg";
-import InteriorImage from "@/public/images/interior-detail.jpg";
-import EngineImage from "@/public/images/engine-detail.jpg";
+import FallbackImage from "@/public/images/heroImage.jpg";
+import { api } from "./api";
 
-// lib/services.ts  (replaces the earlier file)
+export type ServicePrice = { vehicleType: string; amount: number };
+
 export type Service = {
   id: string;
   title: string;
   tagline: string;
   overview: string;
-  image: string; // local path inside /public
+  image: string;
   imageAlt: string;
-  description: string[]; // short bullets (used by the home page cards)
-  included: string[]; // full list (used by the services page)
+  description: string[];
+  included: string[];
   duration: string;
-  price: {
-    car: number;
-    suvTruck: number;
-  };
+  priceOnRequest: boolean;
+  prices: ServicePrice[];
 };
 
-// Mock data: copy, durations and prices are placeholders.
-const services: Service[] = [
-  {
-    id: "interior-detail",
-    title: "Interior Detail",
-    tagline: "A deep clean for everything you touch and sit on.",
-    overview:
-      "We vacuum, wipe and condition every surface inside your vehicle so it looks, feels and smells fresh again.",
-    image: InteriorImage.src,
-    imageAlt: "A freshly cleaned car interior",
-    description: [
-      "Full vacuum and wipe down",
-      "Seats and carpets shampooed",
-      "Dashboard and trims conditioned",
-    ],
-    included: [
-      "Full vacuum of seats, carpets and boot",
-      "Seats and carpets shampooed",
-      "Dashboard, console and door trims conditioned",
-      "Interior windows and mirrors cleaned",
-      "Door jambs wiped down",
-      "Air vents dusted and cleaned",
-    ],
-    duration: "About 2 hours",
-    price: { car: 140, suvTruck: 180 },
-  },
-  {
-    id: "exterior-detail",
-    title: "Exterior Detail",
-    tagline: "Hand washed, hand dried and finished by hand.",
-    overview:
-      "A gentle hand wash that lifts road grime without harming your paintwork, finished so the car shines.",
-    image: HeroImage.src,
-    imageAlt: "A car being hand washed with foam",
-    description: [
-      "Foam pre-wash and hand wash",
-      "Wheels, tyres and arches cleaned",
-      "Hand dried and tyres dressed",
-    ],
-    included: [
-      "Foam pre-wash and two-bucket hand wash",
-      "Wheels, tyres and arches cleaned",
-      "Bug and tar spot treatment",
-      "Hand dry with microfibre towels",
-      "Exterior windows and mirrors cleaned",
-      "Tyre dressing for a clean finish",
-    ],
-    duration: "About 1 hour",
-    price: { car: 90, suvTruck: 120 },
-  },
-  {
-    id: "full-detail",
-    title: "Full Detail Package",
-    tagline: "Our complete inside-and-out treatment.",
-    overview:
-      "Everything in our interior and exterior details, plus paint decontamination and protection for a true showroom finish.",
-    image: EngineImage.src,
-    imageAlt: "A glossy car after a full detail",
-    description: [
-      "Complete interior and exterior detail",
-      "Clay bar treatment and polish",
-      "Wax or sealant protection",
-    ],
-    included: [
-      "Everything in the Interior Detail",
-      "Everything in the Exterior Detail",
-      "Clay bar treatment to remove bonded contaminants",
-      "Hand polish for added gloss",
-      "Wax or sealant protection",
-    ],
-    duration: "About 4 hours",
-    price: { car: 280, suvTruck: 350 },
-  },
-];
+type ApiService = {
+  id: number;
+  name: string;
+  summary: string;
+  image: string | null;
+  image_alt: string;
+  slots_required: 1 | 2;
+  price_on_request: boolean;
+  inclusions: string[];
+  prices: { vehicle_type: string; price: string }[];
+};
 
-// Mock "external source". Swap the body for a real fetch() later.
+function durationLabel(slots: 1 | 2): string {
+  return slots === 2 ? "Full day" : "Half day (morning or afternoon)";
+}
+
+function mapService(s: ApiService): Service {
+  return {
+    id: String(s.id),
+    title: s.name,
+    tagline: s.summary,
+    overview: s.summary,
+    image: s.image ?? FallbackImage.src,
+    imageAlt: s.image_alt || s.name,
+    description: s.inclusions.slice(0, 3),
+    included: s.inclusions,
+    duration: durationLabel(s.slots_required),
+    priceOnRequest: s.price_on_request,
+    prices: s.price_on_request
+      ? []
+      : s.prices.map((p) => ({ vehicleType: p.vehicle_type, amount: Number(p.price) })),
+  };
+}
+
 export async function getServices(): Promise<Service[]> {
-  return services;
+  const { data } = await api.get<ApiService[]>("/catalogue/services/");
+  return data.map(mapService);
 }
