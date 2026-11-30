@@ -1,9 +1,33 @@
+
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
+
+import {
+  CheckCircle2,
+  CarFront,
+  Sparkles,
+  CalendarDays,
+  UserRound,
+  MapPin,
+  Mail,
+  Phone,
+  Clock,
+  ArrowRight,
+  ShieldCheck,
+  Check,
+  AlertCircle,
+  RotateCcw,
+} from "lucide-react";
+
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Label } from "@/components/ui/label";
+
 import AvailabilityCalendar from "@/components/booking/AvailabilityCalendar";
+
 import {
   fromDateKey,
   getAvailability,
@@ -16,162 +40,401 @@ import {
 } from "@/lib/booking";
 
 /* ───────── Settings ───────── */
+
 const CURRENCY = "AUD";
-// Whole dollars show as $120, amounts with cents show as $120.50
+
 const money = (n: number) =>
   new Intl.NumberFormat("en-AU", {
     style: "currency",
     currency: CURRENCY,
-    minimumFractionDigits: Math.round(n * 100) % 100 === 0 ? 0 : 2,
+    minimumFractionDigits:
+      Math.round(n * 100) % 100 === 0 ? 0 : 2,
     maximumFractionDigits: 2,
   }).format(n);
+
 const longDate = (key: string) =>
-  fromDateKey(key).toLocaleDateString("en-AU", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
-const slugify = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
+  fromDateKey(key).toLocaleDateString("en-AU", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  });
+
+const slugify = (s: string) =>
+  s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
 
 const EMPTY_FORM: BookingRequest = {
-  name: "", email: "", phone: "", address: "",
-  serviceType: "", addOns: [], vehicleType: "", date: "", notes: "",
+  name: "",
+  email: "",
+  phone: "",
+  address: "",
+  serviceType: "",
+  addOns: [],
+  vehicleType: "",
+  date: "",
+  notes: "",
 };
 
-// The order errors are checked in, which is also the order focus jumps to the first problem.
 const FIELD_ORDER: (keyof BookingRequest | "form")[] = [
-  "vehicleType", "serviceType", "addOns", "date", "name", "email", "phone", "address", "notes", "form",
+  "vehicleType",
+  "serviceType",
+  "addOns",
+  "date",
+  "name",
+  "email",
+  "phone",
+  "address",
+  "notes",
+  "form",
 ];
+
+/* ───────── Validation ───────── */
 
 function validate(f: BookingRequest): FieldErrors {
   const e: FieldErrors = {};
+
   if (!f.vehicleType) e.vehicleType = "Choose your vehicle type.";
   if (!f.serviceType) e.serviceType = "Choose a service.";
   if (!f.date) e.date = "Pick a date on the calendar.";
-  if (f.name.trim().length < 2) e.name = "Enter your full name.";
-  if (!/^\S+@\S+\.\S+$/.test(f.email.trim())) e.email = "Enter a valid email address.";
-  if (f.phone.replace(/\D/g, "").length < 8) e.phone = "Enter a valid phone number.";
-  if (f.address.trim().length < 5) e.address = "Enter the address where we should meet your vehicle.";
+
+  if (f.name.trim().length < 2) {
+    e.name = "Enter your full name.";
+  }
+
+  if (!/^\S+@\S+\.\S+$/.test(f.email.trim())) {
+    e.email = "Enter a valid email address.";
+  }
+
+  if (f.phone.replace(/\D/g, "").length < 8) {
+    e.phone = "Enter a valid phone number.";
+  }
+
+  if (f.address.trim().length < 5) {
+    e.address = "Enter the address where we should meet your vehicle.";
+  }
+
   return e;
 }
 
 function focusFirst(errs: FieldErrors) {
   const key = FIELD_ORDER.find((k) => errs[k]);
+
   if (!key) return;
+
   requestAnimationFrame(() => {
     const el = document.getElementById(`field-${key}`);
+
     if (!el) return;
-    el.scrollIntoView({ behavior: "smooth", block: "center" });
-    const target = el.matches("input,select,textarea") ? el : el.querySelector<HTMLElement>("input,button,textarea,select");
+
+    el.scrollIntoView({
+      behavior: "smooth",
+      block: "center",
+    });
+
+    const target = el.matches("input,select,textarea")
+      ? el
+      : el.querySelector<HTMLElement>(
+          "input,button,textarea,select"
+        );
+
     (target ?? el).focus({ preventScroll: true });
   });
 }
 
-/* ───────── Small building blocks ───────── */
-const inputClass =
-  "w-full rounded-sm border border-input bg-background px-3 py-2.5 text-base outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring aria-invalid:border-destructive";
-const choiceClass =
-  "cursor-pointer border border-border bg-background transition-colors hover:border-primary has-checked:border-primary has-checked:bg-accent has-focus-visible:ring-2 has-focus-visible:ring-ring";
+/* ───────── Shared styles ───────── */
 
-function Section({ id, title, hint, error, children }: { id: string; title: string; hint?: string; error?: string; children: React.ReactNode }) {
+const inputClass =
+  "h-11 w-full rounded-lg border-border bg-background shadow-none transition-colors placeholder:text-muted-foreground/70 focus-visible:ring-1";
+
+const sectionClass =
+  "rounded-2xl border border-border/70 bg-card p-5 shadow-sm sm:p-6";
+
+const labelClass = "text-sm font-medium";
+
+/* ───────── Section component ───────── */
+
+function Section({
+  id,
+  title,
+  hint,
+  error,
+  icon: Icon,
+  children,
+}: {
+  id: string;
+  title: string;
+  hint?: string;
+  error?: string;
+  icon: React.ElementType;
+  children: React.ReactNode;
+}) {
   return (
-    <section className="border border-border bg-card p-5 sm:p-6">
-      <fieldset id={id} className="min-w-0" aria-describedby={error ? `${id}-error` : undefined}>
-        <legend className="mb-1 text-xl font-bold">{title}</legend>
-        {hint && <p className="mb-4 text-sm text-muted-foreground">{hint}</p>}
-        {!hint && <div className="mb-3" />}
+    <section className={sectionClass}>
+      <fieldset
+        id={id}
+        className="min-w-0"
+        aria-describedby={error ? `${id}-error` : undefined}
+      >
+        <div className="mb-5 flex items-start gap-3">
+          <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-muted">
+            <Icon className="size-4 text-muted-foreground" />
+          </div>
+
+          <div className="min-w-0 pt-0.5">
+            <legend className="text-base font-semibold tracking-tight">
+              {title}
+            </legend>
+
+            {hint && (
+              <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+                {hint}
+              </p>
+            )}
+          </div>
+        </div>
+
         {children}
-        {error && <p id={`${id}-error`} className="mt-3 text-sm text-destructive">{error}</p>}
+
+        {error && (
+          <p
+            id={`${id}-error`}
+            className="mt-3 flex items-center gap-2 text-sm text-destructive"
+          >
+            <AlertCircle className="size-4 shrink-0" />
+            {error}
+          </p>
+        )}
       </fieldset>
     </section>
   );
 }
 
+/* ───────── Text field component ───────── */
+
 type TextFieldProps = {
-  name: keyof BookingRequest; label: string; value: string; error?: string; onChange: (v: string) => void;
-  optional?: boolean; multiline?: boolean; type?: string; autoComplete?: string; placeholder?: string;
+  name: keyof BookingRequest;
+  label: string;
+  value: string;
+  error?: string;
+  onChange: (v: string) => void;
+  optional?: boolean;
+  multiline?: boolean;
+  type?: string;
+  autoComplete?: string;
+  placeholder?: string;
   inputMode?: "text" | "tel" | "email";
 };
 
-function TextField({ name, label, value, error, onChange, optional, multiline, type = "text", autoComplete, placeholder, inputMode }: TextFieldProps) {
+function TextField({
+  name,
+  label,
+  value,
+  error,
+  onChange,
+  optional,
+  multiline,
+  type = "text",
+  autoComplete,
+  placeholder,
+  inputMode,
+}: TextFieldProps) {
   const id = `field-${name}`;
-  const shared = { id, name, value, placeholder, "aria-invalid": !!error, "aria-describedby": error ? `${id}-error` : undefined };
+
+  const shared = {
+    id,
+    name,
+    value,
+    placeholder,
+    "aria-invalid": !!error,
+    "aria-describedby": error ? `${id}-error` : undefined,
+  };
+
   return (
-    <div className="grid gap-1.5">
-      <label htmlFor={id} className="text-sm font-semibold">
-        {label}{optional && <span className="font-normal text-muted-foreground"> (optional)</span>}
-      </label>
+    <div className="grid gap-2">
+      <Label htmlFor={id} className={labelClass}>
+        {label}
+
+        {optional && (
+          <span className="ml-1 font-normal text-muted-foreground">
+            (optional)
+          </span>
+        )}
+      </Label>
+
       {multiline ? (
-        <textarea {...shared} rows={3} className={`${inputClass} resize-y`} onChange={(e) => onChange(e.target.value)} />
+        <Textarea
+          {...shared}
+          rows={4}
+          onChange={(e) => onChange(e.target.value)}
+          className="
+            min-h-24 resize-y rounded-lg border-border
+            bg-background shadow-none
+            placeholder:text-muted-foreground/70
+            focus-visible:ring-1
+          "
+        />
       ) : (
-        <input {...shared} type={type} inputMode={inputMode} autoComplete={autoComplete} className={inputClass} onChange={(e) => onChange(e.target.value)} />
+        <Input
+          {...shared}
+          type={type}
+          inputMode={inputMode}
+          autoComplete={autoComplete}
+          onChange={(e) => onChange(e.target.value)}
+          className={inputClass}
+        />
       )}
-      {error && <p id={`${id}-error`} className="text-sm text-destructive">{error}</p>}
+
+      {error && (
+        <p id={`${id}-error`} className="text-xs text-destructive">
+          {error}
+        </p>
+      )}
     </div>
   );
 }
 
-function Row({ label, value }: { label: string; value: string }) {
+/* ───────── Summary row ───────── */
+
+function Row({
+  label,
+  value,
+}: {
+  label: string;
+  value: string;
+}) {
   return (
-    <div className="flex justify-between gap-4">
-      <dt className="text-muted-foreground">{label}</dt>
-      <dd className="text-right font-medium">{value}</dd>
+    <div className="flex items-start justify-between gap-4 text-sm">
+      <dt className="shrink-0 text-muted-foreground">{label}</dt>
+      <dd className="text-right font-medium leading-relaxed">
+        {value}
+      </dd>
     </div>
   );
 }
 
-/* ───────── The booking form ───────── */
-type Confirmation = { reference: string; totalPrice: number | null; date: string; service: string; email: string };
+/* ───────── Confirmation ───────── */
+
+type Confirmation = {
+  reference: string;
+  totalPrice: number | null;
+  date: string;
+  service: string;
+  email: string;
+};
+
+/* ───────── Main booking workspace ───────── */
 
 export default function BookingWorkspace() {
-  const preset = useSearchParams().get("service") ?? ""; // from /booking?service=full-detail (id or name)
+  const preset =
+    useSearchParams().get("service") ?? "";
 
-  const [options, setOptions] = useState<BookingOptions | null>(null);
-  const [availability, setAvailability] = useState<Availability | null>(null);
+  const [options, setOptions] =
+    useState<BookingOptions | null>(null);
+
+  const [availability, setAvailability] =
+    useState<Availability | null>(null);
+
   const [loadError, setLoadError] = useState("");
 
-  const [form, setForm] = useState<BookingRequest>(EMPTY_FORM);
-  const [errors, setErrors] = useState<FieldErrors>({});
+  const [form, setForm] =
+    useState<BookingRequest>(EMPTY_FORM);
+
+  const [errors, setErrors] =
+    useState<FieldErrors>({});
+
   const [formError, setFormError] = useState("");
   const [submitting, setSubmitting] = useState(false);
-  const [done, setDone] = useState<Confirmation | null>(null);
+
+  const [done, setDone] =
+    useState<Confirmation | null>(null);
+
   const doneHeading = useRef<HTMLHeadingElement>(null);
+
+  /* ───────── Load booking data ───────── */
 
   const load = useCallback(async () => {
     try {
-      const [opts, avail] = await Promise.all([getBookingOptions(), getAvailability()]);
+      const [opts, avail] = await Promise.all([
+        getBookingOptions(),
+        getAvailability(),
+      ]);
+
       setOptions(opts);
       setAvailability(avail);
-      const match = opts.serviceTypes.find((s) => s.id === preset || slugify(s.label) === preset);
-      if (match) setForm((f) => (f.serviceType ? f : { ...f, serviceType: match.id }));
+
+      const match = opts.serviceTypes.find(
+        (s) => s.id === preset || slugify(s.label) === preset
+      );
+
+      if (match) {
+        setForm((f) =>
+          f.serviceType
+            ? f
+            : { ...f, serviceType: match.id }
+        );
+      }
     } catch {
-      setLoadError("We couldn't load the booking options. Please check your connection and try again.");
+      setLoadError(
+        "We couldn't load the booking options. Please check your connection and try again."
+      );
     }
   }, [preset]);
 
-  useEffect(() => { void load(); }, [load]);
-  useEffect(() => { if (done) doneHeading.current?.focus(); }, [done]);
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  useEffect(() => {
+    if (done) doneHeading.current?.focus();
+  }, [done]);
 
   const refreshAvailability = useCallback(async () => {
-    try { setAvailability(await getAvailability()); } catch { /* keep showing the old calendar */ }
+    try {
+      setAvailability(await getAvailability());
+    } catch {
+      // Keep showing the old calendar.
+    }
   }, []);
 
-  // Update one field and clear any error that was showing for it.
-  const set = <K extends keyof BookingRequest>(key: K, value: BookingRequest[K]) => {
+  /* ───────── Form state ───────── */
+
+  const set = <K extends keyof BookingRequest>(
+    key: K,
+    value: BookingRequest[K]
+  ) => {
     setForm((f) => ({ ...f, [key]: value }));
+
     setErrors((e) => {
       if (!(key in e) && !e.form) return e;
+
       const next = { ...e };
+
       delete next[key];
       delete next.form;
+
       return next;
     });
+
     setFormError("");
   };
+
   const toggleAddOn = (id: string) =>
-    set("addOns", form.addOns.includes(id) ? form.addOns.filter((x) => x !== id) : [...form.addOns, id]);
+    set(
+      "addOns",
+      form.addOns.includes(id)
+        ? form.addOns.filter((x) => x !== id)
+        : [...form.addOns, id]
+    );
+
+  /* ───────── Submit booking ───────── */
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+
     if (submitting) return;
 
     const problems = validate(form);
+
     if (Object.keys(problems).length) {
       setErrors(problems);
       setFormError("Please check the highlighted fields.");
@@ -182,11 +445,26 @@ export default function BookingWorkspace() {
     setSubmitting(true);
     setErrors({});
     setFormError("");
-    const result = await submitBooking({
-      ...form,
-      name: form.name.trim(), email: form.email.trim(), phone: form.phone.trim(),
-      address: form.address.trim(), notes: form.notes.trim(),
-    });
+
+    let result: Awaited<ReturnType<typeof submitBooking>>;
+
+    try {
+      result = await submitBooking({
+        ...form,
+        name: form.name.trim(),
+        email: form.email.trim(),
+        phone: form.phone.trim(),
+        address: form.address.trim(),
+        notes: form.notes.trim(),
+      });
+    } catch {
+      setSubmitting(false);
+      setFormError(
+        "Something went wrong while submitting your booking. Please try again."
+      );
+      return;
+    }
+
     setSubmitting(false);
 
     if (result.ok) {
@@ -194,66 +472,236 @@ export default function BookingWorkspace() {
         reference: result.reference,
         totalPrice: result.totalPrice,
         date: form.date,
-        service: options?.serviceTypes.find((s) => s.id === form.serviceType)?.label ?? "",
+        service:
+          options?.serviceTypes.find(
+            (s) => s.id === form.serviceType
+          )?.label ?? "",
         email: form.email.trim(),
       });
+
       setForm(EMPTY_FORM);
-      void refreshAvailability(); // the date they just took should now show as booked
-      window.scrollTo({ top: 0, behavior: "smooth" });
+
+      void refreshAvailability();
+
+      window.scrollTo({
+        top: 0,
+        behavior: "smooth",
+      });
+
       return;
     }
 
     setErrors(result.fieldErrors);
-    setFormError(result.fieldErrors.form ?? result.message);
+
+    setFormError(
+      result.fieldErrors.form ?? result.message
+    );
+
     if (result.fieldErrors.date) {
-      setForm((f) => ({ ...f, date: "" })); // that date is no longer free, so make them pick again
+      setForm((f) => ({ ...f, date: "" }));
       void refreshAvailability();
     }
-    focusFirst({ ...result.fieldErrors, form: result.fieldErrors.form ?? result.message });
+
+    focusFirst({
+      ...result.fieldErrors,
+      form: result.fieldErrors.form ?? result.message,
+    });
   }
 
-  /* ── States before the form ── */
+  /* ───────── Loading / error states ───────── */
+
   if (loadError && !options) {
     return (
-      <div role="alert" className="border border-destructive bg-card p-6">
-        <p className="mb-4 text-lg">{loadError}</p>
-        <Button onClick={() => { setLoadError(""); void load(); }}>Try again</Button>
+      <div
+        role="alert"
+        className="mx-auto max-w-2xl rounded-2xl border border-destructive/30 bg-card p-6 shadow-sm"
+      >
+        <div className="mb-4 flex items-center gap-3">
+          <AlertCircle className="size-5 text-destructive" />
+
+          <p className="font-medium">{loadError}</p>
+        </div>
+
+        <Button
+          onClick={() => {
+            setLoadError("");
+            void load();
+          }}
+          variant="outline"
+          className="rounded-lg"
+        >
+          Try again
+        </Button>
       </div>
     );
   }
-  if (!options) {
-    return <div className="h-64 animate-pulse bg-muted" aria-busy="true" aria-label="Loading booking options" />;
+
+  if (!options || !availability) {
+    return (
+      <div
+        className="mx-auto grid max-w-7xl gap-6 lg:grid-cols-[1fr_24rem]"
+        aria-busy="true"
+        aria-label="Loading booking options"
+      >
+        <div className="grid gap-6">
+          <div className="h-40 animate-pulse rounded-2xl bg-muted" />
+          <div className="h-64 animate-pulse rounded-2xl bg-muted" />
+          <div className="h-52 animate-pulse rounded-2xl bg-muted" />
+        </div>
+
+        <div className="h-80 animate-pulse rounded-2xl bg-muted" />
+      </div>
+    );
   }
+
+  /* ───────── Confirmation state ───────── */
 
   if (done) {
     return (
-      <div className="mx-auto max-w-2xl border border-border bg-card p-8 text-center">
-        <h2 ref={doneHeading} tabIndex={-1} className="text-3xl font-bold outline-none">Booking request received</h2>
-        <p className="mt-4 text-lg">Your reference is</p>
-        <p className="my-2 font-mono text-3xl font-bold tracking-wider">{done.reference}</p>
-        <p className="text-muted-foreground">
-          {done.service} on {longDate(done.date)}.{" "}
-          {done.totalPrice !== null ? `Total: ${money(done.totalPrice)}.` : "We'll confirm the price with you."}
-        </p>
-        <p className="mt-4 text-muted-foreground">We'll confirm your booking by email at {done.email} or by phone. Keep your reference handy.</p>
-        <Button className="mt-8" onClick={() => { setDone(null); void refreshAvailability(); }}>Make another booking</Button>
+      <div className="mx-auto max-w-2xl">
+        <div className="
+          overflow-hidden rounded-2xl border
+          border-border/70 bg-card shadow-sm
+        ">
+          <div className="flex flex-col items-center px-6 py-12 text-center sm:px-12">
+            <div className="
+              mb-6 flex size-20 items-center justify-center
+              rounded-full bg-emerald-500/10
+            ">
+              <CheckCircle2 className="size-10 text-emerald-600" />
+            </div>
+
+            <p className="
+              mb-2 text-xs font-semibold uppercase
+              tracking-[0.18em] text-emerald-600
+            ">
+              Successfully submitted
+            </p>
+
+            <h2
+              ref={doneHeading}
+              tabIndex={-1}
+              className="text-2xl font-semibold tracking-tight outline-none sm:text-3xl"
+            >
+              Booking request received
+            </h2>
+
+            <p className="mt-3 max-w-md text-sm leading-relaxed text-muted-foreground">
+              Thank you for choosing us. Your booking request
+              has been received and we'll get in touch shortly
+              to confirm everything.
+            </p>
+
+            {/* Reference */}
+            <div className="
+              mt-8 w-full rounded-xl border
+              border-dashed border-border bg-muted/30 p-5
+            ">
+              <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                Your booking reference
+              </p>
+
+              <p className="
+                mt-2 font-mono text-3xl font-bold
+                tracking-widest
+              ">
+                {done.reference}
+              </p>
+
+              <p className="mt-2 text-xs text-muted-foreground">
+                Keep this reference for future communication.
+              </p>
+            </div>
+
+            {/* Booking details */}
+            <div className="mt-6 w-full rounded-xl border border-border/70 p-5 text-left">
+              <h3 className="mb-4 text-sm font-semibold">
+                Booking summary
+              </h3>
+
+              <dl className="grid gap-3">
+                <Row label="Service" value={done.service} />
+
+                <Row label="Date" value={longDate(done.date)} />
+
+                <Row
+                  label="Estimated total"
+                  value={
+                    done.totalPrice !== null
+                      ? money(done.totalPrice)
+                      : "Price to be confirmed"
+                  }
+                />
+
+                <Row label="Email" value={done.email} />
+              </dl>
+            </div>
+
+            <div className="
+              mt-6 flex w-full items-start gap-3
+              rounded-xl bg-muted/40 p-4 text-left
+            ">
+              <Mail className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
+
+              <p className="text-xs leading-relaxed text-muted-foreground">
+                We'll confirm your booking by email or phone.
+                Please keep your booking reference handy.
+              </p>
+            </div>
+
+            <Button
+              className="mt-8 h-11 w-full rounded-lg sm:w-auto"
+              onClick={() => {
+                setDone(null);
+                void refreshAvailability();
+              }}
+            >
+              <RotateCcw className="mr-2 size-4" />
+              Make another booking
+            </Button>
+          </div>
+        </div>
       </div>
     );
   }
 
-  /* ── Derived values for the summary ── */
-  const service = options.serviceTypes.find((s) => s.id === form.serviceType);
-  const vehicle = options.vehicleTypes.find((v) => v.id === form.vehicleType);
-  const addOnItems = options.addOns.filter((a) => form.addOns.includes(a.id));
-  const addOnTotal = addOnItems.reduce((sum, a) => sum + a.price, 0);
-  const servicePrice = service && !service.priceOnRequest && form.vehicleType ? service.prices[form.vehicleType] : undefined;
+  /* ───────── Derived summary values ───────── */
+
+  const service = options.serviceTypes.find(
+    (s) => s.id === form.serviceType
+  );
+
+  const vehicle = options.vehicleTypes.find(
+    (v) => v.id === form.vehicleType
+  );
+
+  const addOnItems = options.addOns.filter(
+    (a) => form.addOns.includes(a.id)
+  );
+
+  const addOnTotal = addOnItems.reduce(
+    (sum, a) => sum + a.price,
+    0
+  );
+
+  const servicePrice =
+    service &&
+    !service.priceOnRequest &&
+    form.vehicleType
+      ? service.prices[form.vehicleType]
+      : undefined;
 
   let totalText = "-";
   let totalNote = "Choose a service to see pricing.";
+
   if (service) {
     if (service.priceOnRequest) {
       totalText = "On request";
-      totalNote = addOnTotal > 0 ? `Plus ${money(addOnTotal)} for add-ons. We'll confirm the full price.` : "We'll confirm the price after reviewing your request.";
+
+      totalNote =
+        addOnTotal > 0
+          ? `Plus ${money(addOnTotal)} for add-ons. We'll confirm the full price.`
+          : "We'll confirm the price after reviewing your request.";
     } else if (!form.vehicleType) {
       totalNote = "Choose a vehicle type to see the price.";
     } else if (servicePrice === undefined) {
@@ -261,46 +709,166 @@ export default function BookingWorkspace() {
       totalNote = "We'll confirm the price for this vehicle type.";
     } else {
       totalText = money(servicePrice + addOnTotal);
-      totalNote = "Estimate only. The final total is confirmed when you submit.";
+
+      totalNote =
+        "Estimate only. The final total is confirmed when you submit.";
     }
   }
 
+  const completedSteps = [
+    !!form.vehicleType,
+    !!form.serviceType,
+    !!form.date,
+    !!form.name && !!form.email && !!form.phone && !!form.address,
+  ].filter(Boolean).length;
+
+  /* ───────── Main booking form ───────── */
+
   return (
-    <form onSubmit={onSubmit} noValidate className="grid items-start gap-8 lg:grid-cols-[1fr_24rem]">
-      <div className="grid gap-6">
-        <Section id="field-vehicleType" title="Your vehicle" error={errors.vehicleType}>
-          <div className="flex flex-wrap gap-3">
-            {options.vehicleTypes.map((v) => (
-              <label key={v.id} className={`${choiceClass} px-5 py-3 font-semibold`}>
-                <input type="radio" name="vehicleType" value={v.id} checked={form.vehicleType === v.id}
-                  onChange={() => set("vehicleType", v.id)} className="sr-only" />
-                {v.label}
-              </label>
-            ))}
+    <form
+      onSubmit={onSubmit}
+      noValidate
+      className="
+        mx-auto grid w-full max-w-7xl
+        items-start gap-6
+        lg:grid-cols-[minmax(0,1fr)_minmax(18rem,24rem)]
+        lg:gap-8
+      "
+    >
+      {/* Main form sections */}
+      <div className="grid min-w-0 gap-5">
+
+        {/* Vehicle selection */}
+        <Section
+          id="field-vehicleType"
+          title="Your vehicle"
+          hint="First, tell us what type of vehicle you have."
+          error={errors.vehicleType}
+          icon={CarFront}
+        >
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+            {options.vehicleTypes.map((v) => {
+              const selected = form.vehicleType === v.id;
+
+              return (
+                <label
+                  key={v.id}
+                  className={`
+                    relative flex min-h-14 cursor-pointer
+                    items-center justify-center rounded-xl
+                    border px-3 py-3 text-center
+                    text-sm font-medium transition-all
+                    ${
+                      selected
+                        ? "border-foreground bg-foreground text-background shadow-sm"
+                        : "border-border/70 bg-background hover:border-foreground/30 hover:bg-muted/40"
+                    }
+                  `}
+                >
+                  <input
+                    type="radio"
+                    name="vehicleType"
+                    value={v.id}
+                    checked={selected}
+                    onChange={() => set("vehicleType", v.id)}
+                    className="sr-only"
+                  />
+
+                  {v.label}
+
+                  {selected && (
+                    <Check className="absolute right-2 top-2 size-3.5" />
+                  )}
+                </label>
+              );
+            })}
           </div>
         </Section>
 
-        <Section id="field-serviceType" title="Choose a service" hint="Prices depend on your vehicle type." error={errors.serviceType}>
+        {/* Service selection */}
+        <Section
+          id="field-serviceType"
+          title="Choose a service"
+          hint="Select the service that best suits your needs."
+          error={errors.serviceType}
+          icon={Sparkles}
+        >
           <div className="grid gap-3">
             {options.serviceTypes.map((s) => {
-              const price = s.priceOnRequest ? undefined : form.vehicleType ? s.prices[form.vehicleType] : undefined;
-              const priceText = s.priceOnRequest || (form.vehicleType && price === undefined) ? "Price on request"
-                : !form.vehicleType ? "Choose a vehicle for the price" : money(price as number);
+              const price =
+                s.priceOnRequest
+                  ? undefined
+                  : form.vehicleType
+                    ? s.prices[form.vehicleType]
+                    : undefined;
+
+              const priceText =
+                s.priceOnRequest ||
+                (form.vehicleType && price === undefined)
+                  ? "Price on request"
+                  : !form.vehicleType
+                    ? "Select vehicle first"
+                    : money(price as number);
+
               const selected = form.serviceType === s.id;
+
               return (
-                <label key={s.id} className={`${choiceClass} flex gap-3 p-4`}>
-                  <input type="radio" name="serviceType" value={s.id} checked={selected}
-                    onChange={() => set("serviceType", s.id)} className="mt-1.5 size-4 accent-primary" />
-                  <span className="grid flex-1 gap-1">
-                    <span className="flex flex-wrap items-baseline justify-between gap-x-4">
-                      <span className="text-lg font-bold">{s.label}</span>
-                      <span className="font-semibold">{priceText}</span>
+                <label
+                  key={s.id}
+                  className={`
+                    relative flex cursor-pointer gap-3
+                    rounded-xl border p-4 transition-all
+                    ${
+                      selected
+                        ? "border-foreground/60 bg-muted/50 ring-1 ring-foreground/10"
+                        : "border-border/70 bg-background hover:border-foreground/30 hover:bg-muted/20"
+                    }
+                  `}
+                >
+                  <input
+                    type="radio"
+                    name="serviceType"
+                    value={s.id}
+                    checked={selected}
+                    onChange={() => set("serviceType", s.id)}
+                    className="mt-1 size-4 shrink-0 accent-primary"
+                  />
+
+                  <span className="grid min-w-0 flex-1 gap-2">
+                    <span className="flex flex-wrap items-start justify-between gap-2">
+                      <span className="font-semibold leading-relaxed">
+                        {s.label}
+                      </span>
+
+                      <span className={`
+                        text-sm font-semibold
+                        ${selected ? "text-foreground" : "text-muted-foreground"}
+                      `}>
+                        {priceText}
+                      </span>
                     </span>
-                    {s.summary && <span className="text-muted-foreground">{s.summary}</span>}
+
+                    {s.summary && (
+                      <span className="text-xs leading-relaxed text-muted-foreground">
+                        {s.summary}
+                      </span>
+                    )}
+
                     {selected && s.inclusions.length > 0 && (
-                      <ul className="mt-2 list-disc pl-5 text-sm text-muted-foreground">
-                        {s.inclusions.map((i) => <li key={i}>{i}</li>)}
-                      </ul>
+                      <span className="
+                        mt-2 grid gap-2 border-t
+                        border-border/70 pt-3
+                      ">
+                        {s.inclusions.map((item) => (
+                          <span
+                            key={item}
+                            className="flex items-start gap-2 text-xs text-muted-foreground"
+                          >
+                            <Check className="mt-0.5 size-3.5 shrink-0 text-emerald-600" />
+                            {item}
+                          </span>
+                        ))}
+                      </span>
                     )}
                   </span>
                 </label>
@@ -309,59 +877,327 @@ export default function BookingWorkspace() {
           </div>
         </Section>
 
+        {/* Add-ons */}
         {options.addOns.length > 0 && (
-          <Section id="field-addOns" title="Add-ons" hint="Optional extras for your booking." error={errors.addOns}>
-            <div className="grid gap-3 sm:grid-cols-2">
-              {options.addOns.map((a) => (
-                <label key={a.id} className={`${choiceClass} flex items-center gap-3 p-4`}>
-                  <input type="checkbox" name="addOns" value={a.id} checked={form.addOns.includes(a.id)}
-                    onChange={() => toggleAddOn(a.id)} className="size-4 accent-primary" />
-                  <span className="flex-1 font-semibold">{a.label}</span>
-                  <span>+{money(a.price)}</span>
-                </label>
-              ))}
+          <Section
+            id="field-addOns"
+            title="Additional add-ons"
+            hint="Give your booking a little extra with these optional services."
+            error={errors.addOns}
+            icon={Sparkles}
+          >
+            <div className="grid gap-2 sm:grid-cols-2">
+              {options.addOns.map((a) => {
+                const selected = form.addOns.includes(a.id);
+
+                return (
+                  <label
+                    key={a.id}
+                    className={`
+                      flex cursor-pointer items-center gap-3
+                      rounded-xl border p-3.5 transition-all
+                      ${
+                        selected
+                          ? "border-foreground/50 bg-muted/50"
+                          : "border-border/70 bg-background hover:border-foreground/30 hover:bg-muted/20"
+                      }
+                    `}
+                  >
+                    <input
+                      type="checkbox"
+                      name="addOns"
+                      value={a.id}
+                      checked={selected}
+                      onChange={() => toggleAddOn(a.id)}
+                      className="size-4 shrink-0 accent-primary"
+                    />
+
+                    <span className="min-w-0 flex-1 text-sm font-medium">
+                      {a.label}
+                    </span>
+
+                    <span className="shrink-0 text-sm font-semibold">
+                      +{money(a.price)}
+                    </span>
+                  </label>
+                );
+              })}
             </div>
           </Section>
         )}
 
-        <Section id="field-date" title="Pick a date" hint="Dates that are already booked can't be selected." error={errors.date}>
-          <AvailabilityCalendar availability={availability} selected={form.date} onSelect={(d) => set("date", d)} />
+        {/* Calendar */}
+        <Section
+          id="field-date"
+          title="Pick a date"
+          hint="Choose a date that works best for you. Unavailable dates cannot be selected."
+          error={errors.date}
+          icon={CalendarDays}
+        >
+          <AvailabilityCalendar
+            availability={availability}
+            selected={form.date}
+            onSelect={(d) => set("date", d)}
+          />
         </Section>
 
-        <Section id="field-details" title="Your details">
-          <div className="grid gap-4">
+        {/* Customer details */}
+        <Section
+          id="field-details"
+          title="Your details"
+          hint="Where can we reach you and where should we meet your vehicle?"
+          error={undefined}
+          icon={UserRound}
+        >
+          <div className="grid gap-5">
             <div className="grid gap-4 sm:grid-cols-2">
-              <TextField name="name" label="Full name" value={form.name} error={errors.name} onChange={(v) => set("name", v)} autoComplete="name" />
-              <TextField name="phone" label="Phone" type="tel" inputMode="tel" value={form.phone} error={errors.phone} onChange={(v) => set("phone", v)} autoComplete="tel" />
+              <TextField
+                name="name"
+                label="Full name"
+                value={form.name}
+                error={errors.name}
+                onChange={(v) => set("name", v)}
+                autoComplete="name"
+                placeholder="Your full name"
+              />
+
+              <TextField
+                name="phone"
+                label="Phone number"
+                type="tel"
+                inputMode="tel"
+                value={form.phone}
+                error={errors.phone}
+                onChange={(v) => set("phone", v)}
+                autoComplete="tel"
+                placeholder="Your phone number"
+              />
             </div>
-            <TextField name="email" label="Email" type="email" inputMode="email" value={form.email} error={errors.email} onChange={(v) => set("email", v)} autoComplete="email" />
-            <TextField name="address" label="Address where we'll meet your vehicle" value={form.address} error={errors.address} onChange={(v) => set("address", v)} autoComplete="street-address" placeholder="Home or work address" />
-            <TextField name="notes" label="Notes" optional multiline value={form.notes} error={errors.notes} onChange={(v) => set("notes", v)} placeholder="Pet hair, stains, scratches, anything we should know" />
+
+            <TextField
+              name="email"
+              label="Email address"
+              type="email"
+              inputMode="email"
+              value={form.email}
+              error={errors.email}
+              onChange={(v) => set("email", v)}
+              autoComplete="email"
+              placeholder="you@example.com"
+            />
+
+            <TextField
+              name="address"
+              label="Meeting address"
+              value={form.address}
+              error={errors.address}
+              onChange={(v) => set("address", v)}
+              autoComplete="street-address"
+              placeholder="Home or work address"
+            />
+
+            <TextField
+              name="notes"
+              label="Additional notes"
+              optional
+              multiline
+              value={form.notes}
+              error={errors.notes}
+              onChange={(v) => set("notes", v)}
+              placeholder="Pet hair, stains, scratches, parking instructions, or anything else we should know..."
+            />
           </div>
         </Section>
       </div>
 
-      {/* Summary and submit */}
-      <aside className="border border-border bg-card p-6 lg:sticky lg:top-24">
-        <h2 className="mb-4 text-xl font-bold">Your booking</h2>
-        <dl className="grid gap-3">
-          <Row label="Vehicle" value={vehicle?.label ?? "Not chosen yet"} />
-          <Row label="Service" value={service?.label ?? "Not chosen yet"} />
-          {addOnItems.length > 0 && <Row label="Add-ons" value={addOnItems.map((a) => a.label).join(", ")} />}
-          <Row label="Date" value={form.date ? longDate(form.date) : "Not chosen yet"} />
-        </dl>
-        <div className="mt-5 border-t border-border pt-4">
-          <p className="text-sm text-muted-foreground">Estimated total</p>
-          <p className="text-3xl font-bold">{totalText}</p>
-          <p className="text-sm text-muted-foreground">{totalNote}</p>
+      {/* Booking summary */}
+      <aside className="min-w-0 lg:sticky lg:top-24">
+        <div className="
+          overflow-hidden rounded-2xl
+          border border-border/70 bg-card shadow-sm
+        ">
+          {/* Summary heading */}
+          <div className="border-b border-border/70 bg-muted/20 p-5">
+            <div className="flex items-center justify-between">
+              <div>
+                <h2 className="text-lg font-semibold tracking-tight">
+                  Your booking
+                </h2>
+
+                <p className="mt-1 text-xs text-muted-foreground">
+                  Review your selections
+                </p>
+              </div>
+
+              <div className="
+                flex size-10 items-center justify-center
+                rounded-xl bg-background
+              ">
+                <CalendarDays className="size-5 text-muted-foreground" />
+              </div>
+            </div>
+
+            {/* Progress */}
+            <div className="mt-5">
+              <div className="mb-2 flex items-center justify-between text-xs">
+                <span className="text-muted-foreground">
+                  Booking progress
+                </span>
+
+                <span className="font-semibold">
+                  {completedSteps}/4
+                </span>
+              </div>
+
+              <div className="flex gap-1.5">
+                {[0, 1, 2, 3].map((step) => (
+                  <div
+                    key={step}
+                    className={`
+                      h-1.5 flex-1 rounded-full transition-colors
+                      ${
+                        step < completedSteps
+                          ? "bg-foreground"
+                          : "bg-muted"
+                      }
+                    `}
+                  />
+                ))}
+              </div>
+            </div>
+          </div>
+
+          {/* Summary details */}
+          <div className="p-5">
+            <dl className="grid gap-4">
+              <Row
+                label="Vehicle"
+                value={vehicle?.label ?? "Not selected"}
+              />
+
+              <Row
+                label="Service"
+                value={service?.label ?? "Not selected"}
+              />
+
+              {addOnItems.length > 0 && (
+                <Row
+                  label="Add-ons"
+                  value={addOnItems.map((a) => a.label).join(", ")}
+                />
+              )}
+
+              <Row
+                label="Date"
+                value={
+                  form.date
+                    ? longDate(form.date)
+                    : "Not selected"
+                }
+              />
+            </dl>
+
+            {/* Selected date indicator */}
+            {form.date && (
+              <div className="
+                mt-5 flex items-center gap-3
+                rounded-xl bg-muted/40 p-3
+              ">
+                <div className="
+                  flex size-10 shrink-0 flex-col
+                  items-center justify-center rounded-lg
+                  bg-background
+                ">
+                  <span className="text-[9px] font-semibold uppercase text-muted-foreground">
+                    {fromDateKey(form.date).toLocaleDateString("en-AU", {
+                      month: "short",
+                    })}
+                  </span>
+
+                  <span className="text-base font-bold leading-none">
+                    {fromDateKey(form.date).getDate()}
+                  </span>
+                </div>
+
+                <div className="min-w-0">
+                  <p className="text-xs font-medium">
+                    Selected date
+                  </p>
+
+                  <p className="truncate text-xs text-muted-foreground">
+                    {longDate(form.date)}
+                  </p>
+                </div>
+              </div>
+            )}
+
+            {/* Price */}
+            <div className="mt-6 border-t border-border/70 pt-5">
+              <p className="text-sm font-medium text-muted-foreground">
+                Estimated total
+              </p>
+
+              <p className="mt-1 text-3xl font-bold tracking-tight">
+                {totalText}
+              </p>
+
+              <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
+                {totalNote}
+              </p>
+            </div>
+
+            {/* Form errors */}
+            {formError && (
+              <div
+                id="field-form"
+                role="alert"
+                tabIndex={-1}
+                className="
+                  mt-5 flex items-start gap-2
+                  rounded-xl border border-destructive/30
+                  bg-destructive/5 p-3 text-sm
+                  text-destructive outline-none
+                "
+              >
+                <AlertCircle className="mt-0.5 size-4 shrink-0" />
+                {formError}
+              </div>
+            )}
+
+            {/* Submit */}
+            <Button
+              type="submit"
+              size="lg"
+              disabled={submitting}
+              className="
+                mt-6 h-12 w-full rounded-lg
+                bg-amber-500 font-semibold text-black
+                shadow-sm transition-colors
+                hover:bg-amber-400
+              "
+            >
+              {submitting ? (
+                "Sending request..."
+              ) : (
+                <>
+                  Request booking
+                  <ArrowRight className="ml-2 size-4" />
+                </>
+              )}
+            </Button>
+
+            {/* Trust message */}
+            <div className="mt-4 flex items-start gap-2">
+              <ShieldCheck className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
+
+              <p className="text-xs leading-relaxed text-muted-foreground">
+                This is a booking request, not an instant
+                confirmation. We'll contact you by email or
+                phone to confirm your appointment.
+              </p>
+            </div>
+          </div>
         </div>
-        {formError && (
-          <p id="field-form" role="alert" tabIndex={-1} className="mt-5 border border-destructive p-3 text-destructive outline-none">{formError}</p>
-        )}
-        <Button type="submit" size="lg" disabled={submitting} className="mt-5 w-full uppercase">
-          {submitting ? "Sending..." : "Request booking"}
-        </Button>
-        <p className="mt-3 text-sm text-muted-foreground">This is a booking request. We'll confirm it by email or phone.</p>
       </aside>
     </form>
   );
