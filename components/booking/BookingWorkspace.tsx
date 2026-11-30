@@ -2,7 +2,6 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useSearchParams } from "next/navigation";
 
 import {
   CheckCircle2,
@@ -325,10 +324,7 @@ type Confirmation = {
 /* ───────── Main booking workspace ───────── */
 
 export default function BookingWorkspace() {
-  const preset =
-    useSearchParams().get("service") ?? "";
-
-  const [options, setOptions] =
+    const [options, setOptions] =
     useState<BookingOptions | null>(null);
 
   const [availability, setAvailability] =
@@ -358,9 +354,13 @@ export default function BookingWorkspace() {
         getBookingOptions(),
         getAvailability(),
       ]);
+      
 
       setOptions(opts);
       setAvailability(avail);
+
+      const preset =
+        new URLSearchParams(window.location.search).get("service") ?? "";
 
       const match = opts.serviceTypes.find(
         (s) => s.id === preset || slugify(s.label) === preset
@@ -378,7 +378,7 @@ export default function BookingWorkspace() {
         "We couldn't load the booking options. Please check your connection and try again."
       );
     }
-  }, [preset]);
+  }, []);
 
   useEffect(() => {
     void load();

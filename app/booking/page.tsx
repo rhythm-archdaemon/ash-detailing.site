@@ -1,8 +1,6 @@
 // app/booking/page.tsx
 import type { Metadata } from "next";
-import BookingView from "@/components/booking/BookingView";
 import BookingWorkspace from "@/components/booking/BookingWorkspace";
-import { getAvailability, getBookingOptions } from "@/lib/booking";
 
 export const metadata: Metadata = {
   title: "Book a Service",
@@ -11,11 +9,6 @@ export const metadata: Metadata = {
 };
 
 export default async function BookingPage() {
-  const [options, availability] = await Promise.all([
-    getBookingOptions(),
-    getAvailability(),
-  ]);
-
   return (
     <main>
       <section className="bg-[#233d4d] text-white">
@@ -32,10 +25,6 @@ export default async function BookingPage() {
           </p>
         </div>
       </section>
-
-      {/* <section className="container mx-auto px-4 py-10 lg:py-16">
-        <BookingView options={options} availability={availability} />
-      </section> */}
       <section className="container mx-auto px-4 py-10 lg:py-16">
         <BookingWorkspace />
       </section>
