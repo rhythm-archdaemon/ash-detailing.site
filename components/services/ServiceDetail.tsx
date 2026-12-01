@@ -1,8 +1,8 @@
-
 import Image from "next/image";
 import Link from "next/link";
 
 import {
+  AlertCircle,
   ArrowRight,
   Check,
   Clock,
@@ -23,20 +23,48 @@ const formatPrice = (n: number) => `$${n.toLocaleString()}`;
 export default function ServiceDetail({
   service,
 }: {
-  service: Service;
+  service: Service | null | undefined;
   index?: number;
 }) {
+  // Server down / no data: show an error card instead of crashing
+  if (!service) {
+    return (
+      <Card className="flex h-full flex-col gap-0 overflow-hidden rounded-xl border-border/70 bg-card py-0 shadow-sm">
+        <CardContent className="flex flex-1 flex-col items-center justify-center gap-3 p-8 text-center">
+          <AlertCircle className="h-8 w-8 text-amber-600 dark:text-amber-400" />
+          <h3 className="text-lg font-semibold tracking-tight">
+            Service unavailable
+          </h3>
+          <p className="max-w-xs text-sm text-muted-foreground">
+            We couldn&apos;t load this service right now. Please try again
+            shortly, or contact us directly to book.
+          </p>
+        </CardContent>
+        <CardFooter className="border-t border-border/70 p-4 sm:px-5">
+          <Button
+            nativeButton={false}
+            render={<Link href="/booking" />}
+            variant="outline"
+            className="h-10 w-full gap-2 rounded-lg text-sm font-semibold"
+          >
+            Go to booking
+            <ArrowRight className="h-4 w-4" />
+          </Button>
+        </CardFooter>
+      </Card>
+    );
+  }
+
   const {
-    id,
     title,
     tagline,
     overview,
     image,
     imageAlt,
-    included,
+    included = [],
     duration,
     priceOnRequest,
-    prices,
+    prices = [],
   } = service;
 
   return (

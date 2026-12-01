@@ -1,16 +1,10 @@
-
 import Link from "next/link";
 import { ArrowDown, ArrowRight, Sparkles } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import type { Service } from "@/lib/services";
-import ServiceDetail from "./ServiceDetail";
+import ServicesCatalogue from "./ServicesCatalogue";
 
-export default function ServicesView({
-  services,
-}: {
-  services: Service[];
-}) {
+export default function ServicesView() {
   return (
     <main>
       {/* Hero */}
@@ -62,53 +56,7 @@ export default function ServicesView({
         id="services"
         className="scroll-mt-24 bg-background py-12 sm:py-16 lg:py-20"
       >
-        <div className="container mx-auto px-4">
-          <div className="mb-8 flex flex-col justify-between gap-4 sm:mb-10 sm:flex-row sm:items-end">
-            <div className="max-w-2xl">
-              <p className="mb-2 text-xs font-semibold tracking-[0.16em] text-amber-600 dark:text-amber-400 sm:text-sm">
-                WHAT WE OFFER
-              </p>
-
-              <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">
-                Explore our detailing services
-              </h2>
-
-              <p className="mt-2 text-sm leading-6 text-muted-foreground sm:text-base">
-                Choose from our range of detailing services. Each service
-                is designed to give your vehicle the attention it deserves.
-              </p>
-            </div>
-
-            <p className="text-sm text-muted-foreground">
-              {services.length}{" "}
-              {services.length === 1 ? "service" : "services"} available
-            </p>
-          </div>
-
-          {services.length > 0 ? (
-            <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
-              {services.map((service, index) => (
-                <ServiceDetail
-                  key={service.id}
-                  service={service}
-                  index={index}
-                />
-              ))}
-            </div>
-          ) : (
-            <div className="rounded-xl border border-dashed p-10 text-center">
-              <Sparkles className="mx-auto h-8 w-8 text-muted-foreground" />
-
-              <h3 className="mt-4 font-semibold">
-                No services available
-              </h3>
-
-              <p className="mt-2 text-sm text-muted-foreground">
-                Please check back later for our available services.
-              </p>
-            </div>
-          )}
-        </div>
+        <ServicesCatalogue />
       </section>
 
       {/* Closing CTA */}

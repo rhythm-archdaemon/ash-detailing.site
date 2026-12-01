@@ -51,7 +51,7 @@ function mapService(s: ApiService): Service {
   };
 }
 
-export async function getServices(): Promise<Service[]> {
-  const { data } = await api.get<ApiService[]>("/catalogue/services/");
+export async function getServices(signal?: AbortSignal): Promise<Service[]> {
+  const { data } = await api.get<ApiService[]>("/catalogue/services/", { signal });
   return data.map(mapService);
 }
