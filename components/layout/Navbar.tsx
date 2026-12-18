@@ -13,7 +13,7 @@ import {
   SheetTrigger,
   SheetHeader,
   SheetTitle,
-} from "@/components/ui/sheet";
+} from "@/components/ui/sheet";1  
 
 /* ─────────────────────────────────────────────────────────────
    TEXT SIZES: edit here, nowhere else
@@ -32,11 +32,12 @@ const TEXT = {
   badge: "text-base",
 };
 
-const navLinks = [
+export const navLinks = [
   { name: "Home", href: "/" },
   { name: "Services", href: "/services" },
-  { name: "Locations", href: "/#locations" },
-  { name: "About", href: "/#about" },
+  { name: "Gallery", href: "/gallery" },
+  { name: "Tools", href: "/tools" },
+  { name: "About", href: "/about" },
 ];
 
 export default function Navbar() {
