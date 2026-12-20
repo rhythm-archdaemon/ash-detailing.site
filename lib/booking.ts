@@ -1,6 +1,7 @@
 // lib/booking.ts
 import axios from "axios";
 import { api } from "./api";
+import { getCatalogue, toBookingOptions } from "./catalogue";
 
 // ── Types ───────────────────────────────────────────────────────────────
 
@@ -88,30 +89,9 @@ type ApiCreated = {
 // ── Options ─────────────────────────────────────────────────────────────
 
 export async function getBookingOptions(): Promise<BookingOptions> {
-  const { data } = await api.get<ApiOptions>("/booking/options/");
-
-  return {
-    serviceTypes: data.service_types.map((s) => ({
-      id: String(s.id),
-      label: s.name,
-      summary: s.summary,
-      inclusions: s.inclusions,
-      priceOnRequest: s.price_on_request,
-      slotsRequired: 1 || 2,
-      prices: Object.fromEntries(
-        s.prices.map((p) => [String(p.vehicle_type), Number(p.price)])
-      ),
-    })),
-    vehicleTypes: data.vehicle_types.map((v) => ({
-      id: String(v.id),
-      label: v.name,
-    })),
-    addOns: data.addons.map((a) => ({
-      id: String(a.id),
-      label: a.name,
-      price: Number(a.price),
-    })),
-  };
+  // The shared catalogue includes slots_required and discounted prices,
+  // keeping the booking form consistent with the public services catalogue.
+  return toBookingOptions(await getCatalogue());
 }
 
 // ── Availability ────────────────────────────────────────────────────────
