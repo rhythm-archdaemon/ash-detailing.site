@@ -16,7 +16,7 @@ export const galleryGroups=[
  {name:"Hands-on detail",slug:"hands-on-detail",description:"Care in every corner.",accepts:"ALL"},
  {name:"Finished looks",slug:"finished-looks",description:"The final transformation.",accepts:"ALL"},
 ];
-export const galleryItems=[
+export const galleryItems:any[]=[
  {id:"g1",kind:"IMAGE",title:"A fresh start",caption:"Foam pre-wash and careful rinse.",alt:"Car covered in wash foam",group:"wash-and-foam",image:"https://images.unsplash.com/photo-1607860108855-64acf2078ed9?auto=format&fit=crop&w=1200&q=85",created_at:"2026-01-12"},
  {id:"g2",kind:"IMAGE",title:"Paintwork perfection",caption:"A careful polish brings the gloss back.",alt:"Polished car paintwork",group:"hands-on-detail",image:"https://images.unsplash.com/photo-1608506375591-b90e1f955e4b?auto=format&fit=crop&w=1200&q=85",created_at:"2026-01-11"},
  {id:"g3",kind:"IMAGE",title:"Cabin reset",caption:"A clean, calm place to spend the drive.",alt:"Detailed vehicle interior",group:"hands-on-detail",image:"/images/interior-detail.jpg",created_at:"2026-01-10"},
@@ -25,7 +25,7 @@ export const galleryItems=[
  {id:"g6",kind:"IMAGE",title:"Engine bay refresh",caption:"Cleaned with care, right down to the details.",alt:"Clean engine bay",group:"finished-looks",image:"/images/engine-detail.jpg",created_at:"2026-01-07"}
 ];
 export const toolBrands=[{name:"Kärcher",slug:"karcher",website:"https://www.kaercher.com/"},{name:"Meguiar's",slug:"meguiars",website:"https://www.meguiars.com/"},{name:"Chemical Guys",slug:"chemical-guys",website:"https://www.chemicalguys.com/"}];
-export const tools=[
+export const tools:any[]=[
  {id:"t1",name:"Pressure washer",slug:"pressure-washer",brand:"Kärcher",category:"Washing",summary:"A controlled rinse that lifts loose grit before contact washing.",description:"A reliable pressure washer makes pre-rinsing more consistent.",how_we_use_it:"Start with a wide fan spray and keep a safe distance from paint, seals and sensitive trim.",our_rating:4.8,is_featured:true,is_sponsored:false,media:"https://images.unsplash.com/photo-1607860108855-64acf2078ed9?auto=format&fit=crop&w=900&q=80",links:[{label:"Brand website",url:"https://www.kaercher.com/"}]},
  {id:"t2",name:"pH-neutral car shampoo",slug:"car-shampoo",brand:"Meguiar's",category:"Washing",summary:"A gentle wash solution for regular maintenance.",description:"Designed for routine cleaning while being kind to existing protection.",how_we_use_it:"Dilute according to the product label and use with a clean wash mitt.",our_rating:4.7,is_featured:true,is_sponsored:false,media:"https://images.unsplash.com/photo-1608506375591-b90e1f955e4b?auto=format&fit=crop&w=900&q=80",links:[{label:"Brand website",url:"https://www.meguiars.com/"}]},
  {id:"t3",name:"Dual-action polisher",slug:"dual-action-polisher",brand:"Chemical Guys",category:"Paint care",summary:"Helps refine paint and reduce the appearance of light swirls.",description:"A versatile machine for controlled paint enhancement.",how_we_use_it:"Use a test spot, suitable pad and polish, and work within the product guidance.",our_rating:4.6,is_featured:true,is_sponsored:false,media:"https://images.unsplash.com/photo-1780558852670-3f49298ecc1f?auto=format&fit=crop&w=900&q=80",links:[{label:"Brand website",url:"https://www.chemicalguys.com/"}]},
