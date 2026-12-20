@@ -79,6 +79,7 @@ const FIELD_ORDER: (keyof BookingRequest | "form")[] = [
   "serviceType",
   "addOns",
   "date",
+  "slot",
   "name",
   "email",
   "phone",
