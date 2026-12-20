@@ -952,7 +952,9 @@ export default function BookingWorkspace() {
         {service?.slotsRequired === 1 && (
           <Section id="field-slot" title="Choose a time slot" hint="Select the half-day that works best for you." error={errors.slot} icon={Clock}>
             <div className="grid grid-cols-2 gap-3">
-              {([{value:"MORNING",label:"Morning",time:"8:00 am – 12:00 pm"},{value:"AFTERNOON",label:"Afternoon",time:"12:00 pm – 4:00 pm"}] as const).map((slot) => (
+              {([{value:"MORNING",label:"Morning",time:"8:00 am – 12:00 pm"},{value:"AFTERNOON",label:"Afternoon",time:"12:00 pm – 4:00 pm"}] as const).map((slot) => {
+                const unavailable = !!form.date && (availability.taken[form.date] ?? []).includes(slot.value);
+                return (
                 <label key={slot.value} className={"cursor-pointer rounded-xl border p-4 transition " + (form.slot===slot.value ? "border-[#17231f] bg-[#f2f7e9]" : "border-border/70 hover:bg-muted/30")}>
                   <input type="radio" name="slot" value={slot.value} checked={form.slot===slot.value} onChange={()=>set("slot",slot.value)} className="sr-only"/>
                   <span className="block font-semibold">{slot.label}</span><span className="mt-1 block text-xs text-muted-foreground">{slot.time}</span>
