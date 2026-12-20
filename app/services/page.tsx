@@ -1,17 +1,1 @@
-// app/services/page.tsx
-import type { Metadata } from "next";
-import ServicesView from "@/components/services/ServiceView";
-
-export const metadata: Metadata = {
-  title: "Services | Ash Mobile Hand Carwash & Detailing",
-  description:
-    "Interior, exterior and full detailing, plus pet hair removal, brought to your door in Newcastle and the Hunter.",
-};
-
-export default async function ServicesPage() {
-  return (
-    <main>
-      <ServicesView />
-    </main>
-  );
-}
+import type {Metadata} from "next";import ServicesView from "@/components/services/ServiceView";export const metadata:Metadata={title:"Services & Membership | Ash Detailing",description:"Explore mobile detailing, membership plans, DIY guides and local detailing opportunities."};export default function ServicesPage(){return <main><ServicesView/></main>}
