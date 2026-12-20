@@ -1,95 +1,10 @@
-import Link from "next/link";
-import { ArrowDown, ArrowRight, Sparkles } from "lucide-react";
-
-import { Button } from "@/components/ui/button";
-import ServicesCatalogue from "./ServicesCatalogue";
-
-export default function ServicesView() {
-  return (
-    <main>
-      {/* Hero */}
-      <section className="relative overflow-hidden bg-neutral-950 text-white">
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(245,158,11,0.14),transparent_55%)]" />
-
-        <div className="container relative mx-auto px-4 py-16 sm:py-20 lg:py-24">
-          <div className="max-w-3xl">
-            <div className="mb-5 flex items-center gap-2 text-xs font-medium tracking-[0.18em] text-amber-400 sm:text-sm">
-              <Sparkles className="h-4 w-4" />
-              <span>OUR SERVICES</span>
-            </div>
-
-            <h1 className="max-w-2xl text-4xl font-semibold leading-[1.12] tracking-tight sm:text-5xl lg:text-6xl">
-              The right care
-              <br />
-              for every <span className="text-amber-400">vehicle.</span>
-            </h1>
-
-            <p className="mt-5 max-w-xl text-sm leading-6 text-neutral-400 sm:text-base sm:leading-7">
-              From a fresh interior to a complete exterior transformation,
-              explore our detailing services and find the right care for
-              your vehicle.
-            </p>
-
-            <div className="mt-7 flex flex-wrap items-center gap-4">
-              <Button
-                nativeButton={false}
-                render={<Link href="#services" />}
-                size="lg"
-                className="h-11 gap-2 rounded-lg bg-amber-500 px-5 text-sm font-semibold text-black hover:bg-amber-400"
-              >
-                Explore services
-                <ArrowDown className="h-4 w-4" />
-              </Button>
-
-              <span className="text-xs text-neutral-500 sm:text-sm">
-                Find the service that suits your vehicle
-              </span>
-            </div>
-          </div>
-        </div>
-
-        <div className="absolute bottom-0 left-0 h-px w-full bg-gradient-to-r from-transparent via-amber-500/50 to-transparent" />
-      </section>
-
-      {/* Services catalogue */}
-      <section
-        id="services"
-        className="scroll-mt-24 bg-background py-12 sm:py-16 lg:py-20"
-      >
-        <ServicesCatalogue />
-      </section>
-
-      {/* Closing CTA */}
-      <section className="border-t bg-muted/30 py-12 sm:py-16">
-        <div className="container mx-auto px-4">
-          <div className="relative overflow-hidden rounded-xl bg-neutral-950 px-5 py-10 text-center text-white sm:px-10 sm:py-14">
-            <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_bottom,rgba(245,158,11,0.16),transparent_65%)]" />
-
-            <div className="relative mx-auto max-w-2xl">
-              <Sparkles className="mx-auto h-7 w-7 text-amber-400" />
-
-              <h2 className="mt-4 text-2xl font-semibold tracking-tight sm:text-3xl">
-                Ready to give your vehicle some attention?
-              </h2>
-
-              <p className="mt-3 text-sm leading-6 text-neutral-400 sm:text-base">
-                Choose your preferred service and schedule your next
-                detailing appointment.
-              </p>
-
-              <Button
-                nativeButton={false}
-                render={<Link href="/booking" />}
-                size="lg"
-                className="mt-7 h-11 gap-2 rounded-lg bg-amber-500 px-6 text-sm font-semibold text-black hover:bg-amber-400"
-              >
-                Book an appointment
-                <ArrowRight className="h-4 w-4" />
-              </Button>
-            </div>
-          </div>
-        </div>
-      </section>
-    </main>
-  );
-}
+"use client";
+import {useEffect,useState} from "react";import Link from "next/link";import {ArrowRight,Check,Sparkles,Users,BookOpen,Wrench,ShieldCheck} from "lucide-react";import {getCatalogue,type Catalogue} from "@/lib/catalogue";import {fallbackServiceGroups,getServiceGroups,type ServiceGroup,memberships,tools} from "@/lib/showcase";
+const money=(n:number)=>new Intl.NumberFormat("en-AU",{style:"currency",currency:"AUD",maximumFractionDigits:0}).format(n);
+const icons={services:Sparkles,membership:ShieldCheck,diy:BookOpen,workers:Users};
+export default function ServicesView(){const [groups,setGroups]=useState<ServiceGroup[]>(fallbackServiceGroups),[tab,setTab]=useState("detailing"),[data,setData]=useState<Catalogue|null>(null),[vehicle,setVehicle]=useState("SUV");useEffect(()=>{getServiceGroups().then(setGroups);getCatalogue().then(setData).catch(()=>setData(null))},[]);const active=groups.find(g=>g.slug===tab)??groups[0];const steps=[["Pre-rinse & wheels","Loosen loose dirt first. Clean wheels separately.","Pressure washer"],["Contact wash","Use pH-neutral shampoo and a clean wash mitt. Work top to bottom.","pH-neutral car shampoo"],["Dry safely","Remove water with a clean microfibre towel and minimal pressure.","Microfibre drying towel"],["Finish the details","Brush seams and trim gently, then inspect in good light.","Detailing brush set"]];return <main className="bg-[#f8faf6]"><header className="bg-[#17231f] px-5 py-24 text-white"><div className="container mx-auto"><p className="text-xs font-bold tracking-[.22em] text-[#d4f17a]">THE ASH DETAILING EXPERIENCE</p><h1 className="mt-5 max-w-4xl font-[family-name:var(--font-display)] text-6xl font-bold uppercase leading-[.95] sm:text-7xl">More than a clean.<br/><span className="text-[#d4f17a]">A better way to care.</span></h1><p className="mt-6 max-w-xl text-lg text-white/65">Professional detailing, member benefits, practical guides and opportunities to grow with us.</p><Link href="/booking" className="mt-8 inline-flex rounded-full bg-[#d4f17a] px-6 py-3 font-bold text-[#17231f]">Book your detail <ArrowRight className="ml-2" size={17}/></Link></div></header><section className="container mx-auto px-5 py-14"><p className="text-xs font-bold tracking-[.2em] text-[#718d43]">EXPLORE ASH</p><h2 className="mt-2 font-[family-name:var(--font-display)] text-4xl font-bold uppercase">Find your next step</h2><div className="mt-7 flex gap-2 overflow-x-auto pb-3">{groups.filter(g=>g.is_active).sort((a,b)=>a.display_order-b.display_order).map(g=>{const Icon=icons[g.component];return <button key={g.slug} onClick={()=>setTab(g.slug)} className={`flex shrink-0 items-center gap-2 rounded-full border px-5 py-3 text-sm font-semibold ${tab===g.slug?"border-[#17231f] bg-[#17231f] text-white":"border-[#dfe6dc] bg-white text-[#526057]"}`}><Icon size={16}/>{g.name}</button>})}</div><div className="mt-8 rounded-3xl border border-[#e4eae1] bg-white p-5 sm:p-9"><p className="text-xs font-bold tracking-[.2em] text-[#718d43]">01 / {active?.name}</p><h3 className="mt-2 font-[family-name:var(--font-display)] text-3xl font-bold uppercase sm:text-4xl">{active?.name}</h3><p className="mt-2 text-sm text-[#68736b]">{active?.description}</p>
+{active?.component==="services"&&<>{data?<><div className="mt-8 grid gap-5 md:grid-cols-2 xl:grid-cols-3">{data.services.map(s=><article key={s.id} className="overflow-hidden rounded-2xl border border-[#e7ece5]"><div className="relative aspect-video bg-[#edf1eb]">{s.image&&<img src={s.image} alt={s.imageAlt} className="h-full w-full object-cover"/>}{s.discountPercent>0&&<span className="absolute left-3 top-3 rounded-full bg-[#d4f17a] px-3 py-2 text-xs font-black">SAVE {s.discountPercent}%</span>}</div><div className="p-5"><h4 className="font-[family-name:var(--font-display)] text-2xl font-bold uppercase">{s.name}</h4><p className="mt-2 text-sm text-[#68736b]">{s.summary}</p><ul className="mt-4 space-y-2">{s.inclusions.slice(0,3).map(x=><li key={x} className="flex gap-2 text-xs text-[#68736b]"><Check size={14} className="text-[#779b39]"/>{x}</li>)}</ul><div className="mt-4 border-t pt-3">{s.priceOnRequest?"Price on request":s.prices.slice(0,3).map(p=><p key={p.vehicleType} className="text-sm">{p.vehicleType} <b>{money(Number(p.amount))}</b>{Number(p.originalAmount)>Number(p.amount)&&<del className="ml-2 text-xs text-[#98a198]">{money(Number(p.originalAmount))}</del>}</p>)}</div><Link href={`/booking?service=${s.id}`} className="mt-4 inline-flex text-sm font-bold">Book this service →</Link></div></article>)}</div><h4 className="mt-12 font-[family-name:var(--font-display)] text-2xl font-bold uppercase">Optional add-ons</h4><div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{data.addOns.map(a=><div key={a.id} className="flex items-center justify-between gap-3 rounded-xl bg-[#f5f7f2] p-4"><div><div className="flex flex-wrap items-center gap-2 font-semibold">{a.name}{a.discountPercent>0&&<span className="rounded-full bg-[#e4f1d3] px-2 py-1 text-[10px] font-black">-{a.discountPercent}%</span>}</div>{a.originalPrice>a.price&&<del className="text-xs text-[#8c978e]">{money(a.originalPrice)}</del>}</div><b>{money(a.price)}</b></div>)}</div></>:<p className="mt-6 text-sm text-[#68736b]">Service catalogue is temporarily unavailable.</p>}</>}
+{active?.component==="membership"&&<div className="mt-8 grid gap-5 md:grid-cols-3">{memberships.map(m=><article key={m.name} className="rounded-2xl border p-6"><h4 className="font-[family-name:var(--font-display)] text-2xl font-bold uppercase">{m.name}</h4><p className="mt-2 text-sm text-[#68736b]">{m.visits}</p><p className="mt-5 text-4xl font-black">${m.price}<span className="text-sm font-normal"> / month</span></p><p className="mt-2 font-bold text-[#6d883f]">{m.discount}% off detailing</p><ul className="mt-5 space-y-2">{m.features.map(f=><li key={f} className="flex gap-2 text-sm"><Check size={15}/>{f}</li>)}</ul><Link href="/membership" className="mt-6 inline-block font-bold">Explore plan →</Link></article>)}</div>}
+{active?.component==="diy"&&<><div className="mt-6 flex items-center gap-3"><label htmlFor="vehicle-guide" className="text-sm font-semibold">Vehicle type</label><select id="vehicle-guide" value={vehicle} onChange={e=>setVehicle(e.target.value)} className="rounded-lg border px-4 py-2 text-sm">{["Hatchback","Sedan","SUV","4WD","Ute","Van"].map(v=><option key={v}>{v}</option>)}</select></div><div className="mt-5 grid gap-4 md:grid-cols-2">{steps.map((s,i)=><article key={s[0]} className="flex gap-4 rounded-xl bg-[#f5f7f2] p-5"><span className="grid size-10 shrink-0 place-items-center rounded-full bg-[#17231f] font-bold text-[#d4f17a]">0{i+1}</span><div><h4 className="font-bold">{s[0]}</h4><p className="mt-1 text-sm text-[#68736b]">{s[1]}</p><p className="mt-3 flex items-center gap-2 text-xs font-bold text-[#6d883f]"><Wrench size={14}/>{s[2]}</p><Link href={`/tools#${tools.find(t=>t.name===s[2])?.slug??""}`} className="text-xs underline">Tool guide</Link></div></article>)}</div><p className="mt-5 text-xs text-[#879188]">Guidance is general; follow product labels and vehicle manufacturer care instructions. Selected type: {vehicle}.</p></>}
+{active?.component==="workers"&&<div className="mt-8 grid gap-8 lg:grid-cols-2"><div><h4 className="font-[family-name:var(--font-display)] text-3xl font-bold uppercase">Build your local detailing business with Ash.</h4><p className="mt-4 leading-7 text-[#68736b]">Work as an Ash Detailing member covering your local area. Bring your skills and care for cars; we help connect customers with reliable local detailers.</p><ul className="mt-5 space-y-3 text-sm">{["Choose an area that suits you","Flexible member-based opportunities","Consistent customer experience","Grow your reputation through quality work"].map(x=><li key={x} className="flex gap-2"><Check size={16}/>{x}</li>)}</ul></div><div className="rounded-2xl bg-[#17231f] p-7 text-white"><Users size={28} className="text-[#d4f17a]"/><h4 className="mt-5 text-xl font-bold">Become a local member</h4><p className="mt-3 text-sm text-white/65">Tell us about your experience, service area and availability.</p><Link href="/about" className="mt-6 inline-block rounded-full bg-[#d4f17a] px-5 py-3 text-sm font-bold text-[#17231f]">Register your interest</Link></div></div>}
+</div></section></main>}

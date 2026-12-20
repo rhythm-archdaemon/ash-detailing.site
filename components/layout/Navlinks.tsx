@@ -15,6 +15,7 @@ const LINK_PADDING = "px-5 py-2"; // space around each word inside the pill
 export const navLinks = [
   { name: "Home", href: "/" },
   { name: "Services", href: "/services" },
+  { name: "Membership", href: "/membership" },
   { name: "Gallery", href: "/gallery" },
   { name: "Tools", href: "/tools" },
   { name: "About", href: "/about" },

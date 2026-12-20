@@ -2,6 +2,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import Link from "next/link";
 
 import {
   CheckCircle2,
@@ -79,6 +80,7 @@ const FIELD_ORDER: (keyof BookingRequest | "form")[] = [
   "serviceType",
   "addOns",
   "date",
+  "slot",
   "name",
   "email",
   "phone",
@@ -319,6 +321,7 @@ type Confirmation = {
   date: string;
   service: string;
   email: string;
+  slot?: string;
 };
 
 /* ───────── Main booking workspace ───────── */
@@ -434,6 +437,8 @@ export default function BookingWorkspace() {
     if (submitting) return;
 
     const problems = validate(form);
+    const selectedService = options?.serviceTypes.find((item) => item.id === form.serviceType);
+    if (selectedService?.slotsRequired === 1 && !form.slot) problems.slot = "Choose a morning or afternoon slot.";
 
     if (Object.keys(problems).length) {
       setErrors(problems);
@@ -477,6 +482,7 @@ export default function BookingWorkspace() {
             (s) => s.id === form.serviceType
           )?.label ?? "",
         email: form.email.trim(),
+        slot: form.slot,
       });
 
       setForm(EMPTY_FORM);
@@ -614,6 +620,7 @@ export default function BookingWorkspace() {
             </div>
 
             {/* Booking details */}
+            <div className="mt-6 w-full rounded-xl border border-[#dce8c9] bg-[#f5f9ed] p-5 text-left"><p className="text-xs font-black uppercase tracking-[.18em] text-[#6d883f]">Keep the good feeling going</p><h3 className="mt-2 text-xl font-bold text-[#17231f]">Get more from every detail.</h3><p className="mt-2 text-sm leading-6 text-[#68736b]">Ash members enjoy up to 20% off detailing, priority booking and member-only offers. Explore a plan after your booking.</p><Link href="/membership" className="mt-4 inline-flex rounded-full bg-[#17231f] px-5 py-3 text-sm font-bold text-white">Explore membership plans →</Link></div>
             <div className="mt-6 w-full rounded-xl border border-border/70 p-5 text-left">
               <h3 className="mb-4 text-sm font-semibold">
                 Booking summary
@@ -623,6 +630,7 @@ export default function BookingWorkspace() {
                 <Row label="Service" value={done.service} />
 
                 <Row label="Date" value={longDate(done.date)} />
+                {done.slot && <Row label="Time slot" value={done.slot === "MORNING" ? "Morning" : "Afternoon"} />}
 
                 <Row
                   label="Estimated total"
@@ -830,7 +838,7 @@ export default function BookingWorkspace() {
                     name="serviceType"
                     value={s.id}
                     checked={selected}
-                    onChange={() => set("serviceType", s.id)}
+                    onChange={() => { set("serviceType", s.id); set("slot", undefined); }}
                     className="mt-1 size-4 shrink-0 accent-primary"
                   />
 
@@ -937,9 +945,27 @@ export default function BookingWorkspace() {
           <AvailabilityCalendar
             availability={availability}
             selected={form.date}
-            onSelect={(d) => set("date", d)}
+            onSelect={(d) => { set("date", d); if (form.slot && (availability.taken[d] ?? []).includes(form.slot)) set("slot", undefined); }}
           />
         </Section>
+
+        {/* Morning / afternoon slot */}
+        {service?.slotsRequired === 1 && (
+          <Section id="field-slot" title="Choose a time slot" hint="Select the half-day that works best for you." error={errors.slot} icon={Clock}>
+            <div className="grid grid-cols-2 gap-3">
+              {([{value:"MORNING",label:"Morning",time:"8:00 am – 12:00 pm"},{value:"AFTERNOON",label:"Afternoon",time:"12:00 pm – 4:00 pm"}] as const).map((slot) => {
+                const unavailable = !!form.date && (availability.taken[form.date] ?? []).includes(slot.value);
+                return (
+                  <label key={slot.value} className={"rounded-xl border p-4 transition " + (unavailable ? "cursor-not-allowed opacity-40" : "cursor-pointer") + (form.slot===slot.value ? " border-[#17231f] bg-[#f2f7e9]" : " border-border/70 hover:bg-muted/30")}>
+                    <input type="radio" name="slot" value={slot.value} checked={form.slot===slot.value} disabled={unavailable} onChange={()=>set("slot",slot.value)} className="sr-only"/>
+                    <span className="block font-semibold">{slot.label}</span><span className="mt-1 block text-xs text-muted-foreground">{unavailable ? "Already booked" : slot.time}</span>
+                  </label>
+                );
+              })}
+            </div>
+          </Section>
+        )}
+        {service?.slotsRequired === 2 && <div className="rounded-xl border border-[#dce8c9] bg-[#f5f9ed] p-4 text-sm text-[#526057]">This is a full-day service. Both morning and afternoon slots will be reserved.</div>}
 
         {/* Customer details */}
         <Section
@@ -1087,6 +1113,7 @@ export default function BookingWorkspace() {
                 />
               )}
 
+              {form.slot && <Row label="Time slot" value={form.slot === "MORNING" ? "Morning" : "Afternoon"} />}
               <Row
                 label="Date"
                 value={
