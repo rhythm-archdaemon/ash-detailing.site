@@ -2,6 +2,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import Link from "next/link";
 
 import {
   CheckCircle2,
@@ -619,7 +620,7 @@ export default function BookingWorkspace() {
             </div>
 
             {/* Booking details */}
-            <div className="mt-6 w-full rounded-xl border border-[#dce8c9] bg-[#f5f9ed] p-5 text-left"><p className="text-xs font-black uppercase tracking-[.18em] text-[#6d883f]">Keep the good feeling going</p><h3 className="mt-2 text-xl font-bold text-[#17231f]">Get more from every detail.</h3><p className="mt-2 text-sm leading-6 text-[#68736b]">Ash members enjoy up to 20% off detailing, priority booking and member-only offers. Explore a plan after your booking.</p><a href="/membership" className="mt-4 inline-flex rounded-full bg-[#17231f] px-5 py-3 text-sm font-bold text-white">Explore membership plans →</a></div>
+            <div className="mt-6 w-full rounded-xl border border-[#dce8c9] bg-[#f5f9ed] p-5 text-left"><p className="text-xs font-black uppercase tracking-[.18em] text-[#6d883f]">Keep the good feeling going</p><h3 className="mt-2 text-xl font-bold text-[#17231f]">Get more from every detail.</h3><p className="mt-2 text-sm leading-6 text-[#68736b]">Ash members enjoy up to 20% off detailing, priority booking and member-only offers. Explore a plan after your booking.</p><Link href="/membership" className="mt-4 inline-flex rounded-full bg-[#17231f] px-5 py-3 text-sm font-bold text-white">Explore membership plans →</Link></div>
             <div className="mt-6 w-full rounded-xl border border-border/70 p-5 text-left">
               <h3 className="mb-4 text-sm font-semibold">
                 Booking summary
@@ -837,7 +838,7 @@ export default function BookingWorkspace() {
                     name="serviceType"
                     value={s.id}
                     checked={selected}
-                    onChange={() => set("serviceType", s.id)}
+                    onChange={() => { set("serviceType", s.id); set("slot", undefined); }}
                     className="mt-1 size-4 shrink-0 accent-primary"
                   />
 
@@ -944,7 +945,7 @@ export default function BookingWorkspace() {
           <AvailabilityCalendar
             availability={availability}
             selected={form.date}
-            onSelect={(d) => set("date", d)}
+            onSelect={(d) => { set("date", d); if (form.slot && (availability.taken[d] ?? []).includes(form.slot)) set("slot", undefined); }}
           />
         </Section>
 
