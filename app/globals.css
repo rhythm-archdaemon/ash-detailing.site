@@ -19,12 +19,18 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+  --color-charcoal: var(--charcoal);
+  --color-pumpkin: var(--pumpkin);
+  --color-pollen: var(--pollen);
+  --color-olive: var(--olive);
+  --color-seagrass: var(--seagrass);
   --radius-sm: calc(var(--radius) * .6);
   --radius-md: calc(var(--radius) * .8);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) * 1.4);
 }
 :root {
+  --charcoal:#17231f; --pumpkin:#d4f17a; --pollen:#e6f5b5; --olive:#779b39; --seagrass:#718d43;
   --background:#fbfcf9; --foreground:#17231f; --card:#fff; --card-foreground:#17231f;
   --primary:#d4f17a; --primary-foreground:#17231f; --muted:#f0f3ed; --muted-foreground:#68736b;
   --border:#e3e9e1; --input:#e3e9e1; --ring:#91b64d; --radius:1rem;
